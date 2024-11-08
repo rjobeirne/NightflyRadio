@@ -35,14 +35,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        Button listBooksBtn = findViewById(R.id.list_books);
-        Button continueListeningBtn = findViewById(R.id.continue_listen);
         Button listenRadioBtn = findViewById(R.id.play_radio);
-        View imageViewCover = findViewById(R.id.current_cover);
-
-        Bitmap bitmap = BitmapFactory.decodeFile(currentCover);
-        BitmapDrawable coverBMP = new BitmapDrawable(bitmap);
-        imageViewCover.setBackground(coverBMP);
 
         settingsBtn = findViewById(R.id.button_settings);
 

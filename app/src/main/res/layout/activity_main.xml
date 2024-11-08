@@ -40,28 +40,6 @@
         app:layout_constraintTop_toTopOf="@id/radio"
         app:layout_constraintBottom_toBottomOf="@id/radio" />
 
-    <Button
-        android:id="@+id/list_books"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Library"
-        android:background="@color/opaque_teal"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="@id/book_list"
-        app:layout_constraintTop_toTopOf="@id/book_list" />
-
-    <Button
-        android:id="@+id/continue_listen"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Continue Listening"
-        android:background="@color/opaque_teal"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="@id/current_cover"
-        app:layout_constraintTop_toTopOf="@id/current_cover" />
-
     <ImageView
         android:id="@+id/radio"
         android:layout_width="120dp"
@@ -72,25 +50,5 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/title" />
-
-    <ImageView
-        android:id="@+id/current_cover"
-        android:layout_width="120dp"
-        android:layout_height="180dp"
-        android:layout_marginTop="16dp"
-        android:alpha="0.6"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/radio" />
-
-    <ImageView
-        android:id="@+id/book_list"
-        android:layout_width="240dp"
-        android:layout_height="132dp"
-        android:src="@drawable/library"
-        android:alpha="0.6"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
