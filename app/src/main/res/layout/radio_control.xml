@@ -8,6 +8,29 @@
     android:background="@color/dark_grey"
     tools:context=".RadioPlayerActivity" >
 
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:text=" Nightfly Radio "
+        android:textSize="32sp"
+        android:textColor="@color/white"
+        android:background="@color/opaque_teal"
+        app:layout_constraintEnd_toStartOf="@id/button_settings"
+        app:layout_constraintStart_toEndOf="@id/go_back_button"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <ImageButton
+        android:id="@+id/button_settings"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_centerInParent="true"
+        android:layout_marginEnd="8dp"
+        android:layout_marginTop="8dp"
+        android:src="@mipmap/settings"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <ImageButton
         android:id="@+id/go_back_button"
         android:layout_width="64dp"
@@ -15,9 +38,9 @@
         android:layout_gravity="left"
         android:background="@color/black"
         android:src="@drawable/ic_baseline_reply_24"
-        app:layout_constraintBottom_toBottomOf="@+id/library"
+        app:layout_constraintBottom_toTopOf="@id/play_mel"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/library" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ImageButton
         android:id="@+id/play_mel"

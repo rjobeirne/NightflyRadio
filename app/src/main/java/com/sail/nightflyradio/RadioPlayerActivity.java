@@ -1,7 +1,9 @@
 package com.sail.nightflyradio;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.CountDownTimer;
@@ -12,6 +14,7 @@ import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.widget.ToggleButton;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -36,6 +39,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
     TextView mNowPlayingShowText;
     TextView mClockTextView;
     TextView resetClock;
+    ImageButton settingsButton;
     String nameShow;
     Boolean sleepFunction;
     ToggleButton btnPlayStop;
@@ -68,6 +72,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
         TextView mNowPlayingText = findViewById(R.id.now_playing_text);
         mNowPlayingShowText = findViewById(R.id.now_playing_text_show);
         mClockTextView = findViewById(R.id.sleep_time);
+        settingsButton = findViewById(R.id.button_settings);
 
         final ImageButton btnMel = findViewById(R.id.play_mel);
         final ImageButton btnRN = findViewById(R.id.play_rn);
@@ -83,9 +88,29 @@ public class RadioPlayerActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 if (flagPlaying){
-                    stopPlaying();
+                    stopRadio();
                 }
                 finish();
+            }
+        });
+
+        // Settings and preferences
+        // Send Toast message on short click
+        settingsButton.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View view) {
+                shortClick();
+            }
+        });
+
+        // Go to settings page on long click
+        settingsButton.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                // opening a newbts intent to open settings activity.
+                Intent i = new Intent(RadioPlayerActivity.this, SettingsActivity.class);
+                startActivity(i);
+                return false;
             }
         });
 
@@ -97,7 +122,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
                 mNowPlayingLogo.setBackgroundResource(R.drawable.radio_melbourne);
                 mNowPlayingText.setText("ABC Radio Melbourne");
                 url = urlMel;
-                stopPlaying();
+                stopRadio();
                 playRadio(url);
             }
         });
@@ -108,7 +133,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
                 mNowPlayingLogo.setBackgroundResource(R.drawable.radio_national);
                 mNowPlayingText.setText("ABC Radio National");
                 url = urlRN;
-                stopPlaying();
+                stopRadio();
                 playRadio(url);
             }
         });
@@ -119,7 +144,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
                 mNowPlayingLogo.setBackgroundResource(R.drawable.radio_news);
                 mNowPlayingText.setText("ABC News Radio");
                 url = urlNews;
-                stopPlaying();
+                stopRadio();
                 playRadio(url);
             }
         });
@@ -130,7 +155,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
                 mNowPlayingLogo.setBackgroundResource(R.drawable.rrr);
                 mNowPlayingText.setText("3RRR");
                 url = urlRRR;
-                stopPlaying();
+                stopRadio();
                 playRadio(url);
             }
         });
@@ -141,7 +166,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
                 mNowPlayingLogo.setBackgroundResource(R.drawable.pbs);
                 mNowPlayingText.setText("3PBS");
                 url = urlPBS;
-                stopPlaying();
+                stopRadio();
                 playRadio(url);
             }
         });
@@ -152,7 +177,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
                 mNowPlayingLogo.setBackgroundResource(R.drawable.sleep);
                 mNowPlayingText.setText("Music");
                 url = urlMusic;
-                stopPlaying();
+                stopRadio();
                 playRadio(url);
             }
         });
@@ -165,7 +190,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
                         playRadio(url);
                         btnPlayStop.setBackgroundResource(R.drawable.outline_pause_circle_24);
                     } else {
-                        pauseRadio();
+                        stopRadio();
                         btnPlayStop.setBackgroundResource(R.drawable.outline_play_circle_24);
                     }
                 }
@@ -225,18 +250,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
         mNowPlayingShowText.setText(nameShow);
    }
 
-    public void pauseRadio() {
-       if(player!=null) {
-           player.pause();
-           flagPlaying = false;
-           ResetTimer();
-//           if (sleepFunction) {
-//               countDownTimer.cancel();
-//           }
-       }
-    }
-
-    public void stopPlaying() {
+    public void stopRadio() {
         if(player!=null && flagWifiLock){
             player.stop();
             wifiLock.release();
@@ -289,7 +303,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
                                          new Handler(Looper.myLooper()).postDelayed(new Runnable() {
                                              @Override
                                              public void run() {
-                                                 stopPlaying();
+                                                 stopRadio();
                                                  player.setVolume((float) 1.0);
                                              }
                                          }, 3000);
@@ -310,9 +324,19 @@ public class RadioPlayerActivity extends AppCompatActivity {
         }
     }
 
+    public void shortClick() {
+        Toast toast = Toast.makeText(this, "Long click to get to Settings", Toast.LENGTH_LONG);
+        View view = toast.getView();
+        view.setBackgroundColor(getResources().getColor(R.color.dark_grey));
+        TextView text = (TextView) view.findViewById(android.R.id.message);
+        /*Here you can do anything with above textview like text.setTextColor(Color.parseColor("#000000"));*/
+        text.setTextColor(Color.parseColor("#FFFFFF"));
+        toast.show();
+    }
+
     @Override
     public void onBackPressed() {
-        stopPlaying();
+        stopRadio();
         finish();
     }
 }
