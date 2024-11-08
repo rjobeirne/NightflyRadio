@@ -1,4 +1,4 @@
-package com.sail.btsreader;
+package com.sail.nightflyradio;
 
 import org.junit.Test;
 

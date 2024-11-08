@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.sail.btsreader">
+    package="com.sail.nightflyradio">
 
 <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
@@ -18,7 +18,7 @@
         <!--usesClearTraffic declaration required for http connection-->
 
         <activity
-            android:name="com.sail.btsreader.MainActivity">
+            android:name="com.sail.nightflyradio.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -26,35 +26,14 @@
         </activity>
 
         <activity
-            android:name="com.sail.btsreader.ListBookActivity"
-            android:theme="@style/AppTheme.NoActionBar">
-        </activity>
-
-        <activity
-            android:name="com.sail.btsreader.ListChapterActivity"
+            android:name="com.sail.nightflyradio.RadioPlayerActivity"
             android:theme="@style/AppTheme.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
             </intent-filter>
         </activity>
 
-        <activity
-            android:name="com.sail.btsreader.AudioPlayerActivity"
-            android:theme="@style/AppTheme.NoActionBar">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name="com.sail.btsreader.RadioPlayerActivity"
-            android:theme="@style/AppTheme.NoActionBar">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-            </intent-filter>
-        </activity>
-
-        <activity android:name="com.sail.btsreader.SettingsActivity"
+        <activity android:name="com.sail.nightflyradio.SettingsActivity"
             android:theme="@style/SettingsTheme.NoActionBar">
         </activity>
 
