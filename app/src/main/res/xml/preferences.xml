@@ -14,11 +14,11 @@
                     android:title="@string/listen_time"
                     android:defaultValue="45" />
 
-                <EditTextPreference
-                    android:key="@string/prefs_chapter_length"
-                    android:summary="@string/chapter_length_desc"
-                    android:title="@string/chapter_length"
-                    android:defaultValue="15" />
+<!--                <EditTextPreference-->
+<!--                    android:key="@string/prefs_chapter_length"-->
+<!--                    android:summary="@string/chapter_length_desc"-->
+<!--                    android:title="@string/chapter_length"-->
+<!--                    android:defaultValue="15" />-->
 
         </PreferenceCategory>
 
