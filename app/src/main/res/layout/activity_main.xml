@@ -10,7 +10,7 @@
         android:id="@+id/play_radio"
         android:layout_width="wrap_content"
         android:layout_height="48dp"
-        android:text="Nightfly Radio"
+        android:text="@string/nightfly_radio"
         android:textSize="24sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

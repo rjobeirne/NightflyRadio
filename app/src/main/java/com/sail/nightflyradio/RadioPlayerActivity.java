@@ -24,7 +24,6 @@ import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.source.DefaultMediaSourceFactory;
 
-import org.w3c.dom.Text;
 
 import java.util.concurrent.TimeUnit;
 
@@ -255,7 +254,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
             FFmpegMediaMetadataRetriever metaRetriever = new FFmpegMediaMetadataRetriever();
             metaRetriever.setDataSource(url);
             String icyMeta = metaRetriever.extractMetadata
-                    (String.valueOf(FFmpegMediaMetadataRetriever.METADATA_KEY_ICY_METADATA));
+                    (FFmpegMediaMetadataRetriever.METADATA_KEY_ICY_METADATA);
             if (icyMeta != null) {
                 nameShow = icyMeta.substring(icyMeta.indexOf("='") + 2, icyMeta.indexOf("';"));
             } else {
@@ -341,8 +340,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
     public void shortClick(String message) {
         Toast toast = Toast.makeText(this, message, Toast.LENGTH_LONG);
         View view = toast.getView();
-        view.setBackgroundColor(getResources().getColor(R.color.dark_grey));
-        TextView text = (TextView) view.findViewById(android.R.id.message);
+        TextView text = view.findViewById(android.R.id.message);
         /*Here you can do anything with above textview like text.setTextColor(Color.parseColor("#000000"));*/
         text.setTextColor(Color.parseColor("#FFFFFF"));
         toast.show();
