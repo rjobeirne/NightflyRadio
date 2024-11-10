@@ -84,14 +84,21 @@ public class RadioPlayerActivity extends AppCompatActivity {
         resetClock = findViewById(R.id.sleep_time);
 
         ImageButton goBack = findViewById(R.id.go_back_button);
-        goBack.setOnClickListener(new View.OnClickListener() {
+        goBack.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
-            public void onClick(View v) {
+            public boolean onLongClick(View view) {
                 if (flagPlaying){
                     stopRadio();
                 }
                 finish();
+                finishAffinity();
+                System.exit(0);
+                return false;
             }
+
+//            @Override
+//            public void onClick(View v) {
+//            }
         });
 
         // Settings and preferences

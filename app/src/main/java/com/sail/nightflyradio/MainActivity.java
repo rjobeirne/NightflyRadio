@@ -11,9 +11,7 @@ import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Bundle;
-import android.util.Log;
-import android.view.View;
-import android.widget.Button;
+import android.os.Handler;
 import android.widget.Toast;
 
 public class MainActivity extends AppCompatActivity {
@@ -22,21 +20,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
-        Button listenRadioBtn = findViewById(R.id.play_radio);
-
-        listenRadioBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-                try {
-                    listenRadio();
-                    Log.e("Button pressed","");
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        });
 
         // The request code used in ActivityCompat.requestPermissions()
         // and returned in the Activity's onRequestPermissionsResult()
@@ -49,9 +32,17 @@ public class MainActivity extends AppCompatActivity {
         if (!hasPermissions(this, PERMISSIONS)) {
             ActivityCompat.requestPermissions(this, PERMISSIONS, PERMISSION_ALL);
         }
+        final Handler handler = new Handler();
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                listenRadio(); // Delay start for 1s
+                }
+            } ,1000);
     }
 
     private void listenRadio() {
+
         if (isOnline()) {
         Intent i = new Intent(MainActivity.this, RadioPlayerActivity.class);
         startActivity(i);

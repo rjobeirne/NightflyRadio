@@ -6,12 +6,12 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <Button
+    <TextView
         android:id="@+id/play_radio"
         android:layout_width="wrap_content"
-        android:layout_height="24dp"
+        android:layout_height="48dp"
         android:text="Nightfly Radio"
-        android:background="@color/opaque_teal"
+        android:textSize="24sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
