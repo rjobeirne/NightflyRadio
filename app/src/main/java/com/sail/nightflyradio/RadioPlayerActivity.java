@@ -24,6 +24,8 @@ import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.source.DefaultMediaSourceFactory;
 
+import org.w3c.dom.Text;
+
 import java.util.concurrent.TimeUnit;
 
 import wseemann.media.FFmpegMediaMetadataRetriever;
@@ -83,8 +85,17 @@ public class RadioPlayerActivity extends AppCompatActivity {
         btnPlayStop = findViewById(R.id.play_button);
         resetClock = findViewById(R.id.sleep_time);
 
-        ImageButton goBack = findViewById(R.id.go_back_button);
-        goBack.setOnLongClickListener(new View.OnLongClickListener() {
+        ImageButton turnOff = findViewById(R.id.stop_button);
+
+        // Settings and preferences
+        // Send Toast message on short click
+        turnOff.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View view) {
+                shortClick("Long click to shutdown");
+            }
+        });
+        turnOff.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View view) {
                 if (flagPlaying){
@@ -95,10 +106,6 @@ public class RadioPlayerActivity extends AppCompatActivity {
                 System.exit(0);
                 return false;
             }
-
-//            @Override
-//            public void onClick(View v) {
-//            }
         });
 
         // Settings and preferences
@@ -106,7 +113,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
         settingsButton.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View view) {
-                shortClick();
+                shortClick("Long click to get to Settings");
             }
         });
 
@@ -114,7 +121,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
         settingsButton.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
-                // opening a newbts intent to open settings activity.
+                // opening a new intent to open settings activity.
                 Intent i = new Intent(RadioPlayerActivity.this, SettingsActivity.class);
                 startActivity(i);
                 return false;
@@ -331,8 +338,8 @@ public class RadioPlayerActivity extends AppCompatActivity {
         }
     }
 
-    public void shortClick() {
-        Toast toast = Toast.makeText(this, "Long click to get to Settings", Toast.LENGTH_LONG);
+    public void shortClick(String message) {
+        Toast toast = Toast.makeText(this, message, Toast.LENGTH_LONG);
         View view = toast.getView();
         view.setBackgroundColor(getResources().getColor(R.color.dark_grey));
         TextView text = (TextView) view.findViewById(android.R.id.message);
