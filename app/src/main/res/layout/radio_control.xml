@@ -13,7 +13,7 @@
         android:layout_width="wrap_content"
         android:layout_height="0dp"
         android:text=" Nightfly Radio "
-        android:textSize="32sp"
+        android:textSize="24sp"
         android:textColor="@color/white"
         android:background="@color/opaque_teal"
         app:layout_constraintEnd_toStartOf="@id/button_settings"
@@ -28,26 +28,26 @@
         android:layout_marginEnd="8dp"
         android:layout_marginTop="8dp"
         android:src="@mipmap/settings"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/title"
         app:layout_constraintEnd_toEndOf="parent" />
 
     <ImageButton
         android:id="@+id/go_back_button"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="left"
         android:background="@color/black"
         android:src="@drawable/ic_baseline_reply_24"
         app:layout_constraintBottom_toTopOf="@id/play_mel"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/title" />
 
     <ImageButton
         android:id="@+id/play_mel"
         android:layout_width="80dp"
         android:layout_height="80dp"
         android:layout_centerInParent="true"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="8dp"
         android:layout_marginBottom="32dp"
         android:background="@drawable/radio_melbourne"
         android:textAllCaps="false"
@@ -56,7 +56,7 @@
         app:layout_constraintBottom_toTopOf="@id/play_rn"
         app:layout_constraintEnd_toStartOf="@id/play_rrr"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/go_back_button" />
 
     <ImageButton
         android:id="@+id/play_rn"
