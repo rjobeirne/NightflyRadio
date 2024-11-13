@@ -1,10 +1,12 @@
 package com.sail.nightflyradio;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Environment;
@@ -31,7 +33,7 @@ import wseemann.media.FFmpegMediaMetadataRetriever;
 
 public class RadioPlayerActivity extends AppCompatActivity {
 
-    public ExoPlayer player;
+//    public ExoPlayer player;
     private String url, urlMel, urlRN, urlNews, urlRRR, urlPBS, urlMusic;
     Boolean flagPlaying = false;
     Boolean flagWifiLock = false;
@@ -47,6 +49,9 @@ public class RadioPlayerActivity extends AppCompatActivity {
     long timeRemain;
     CountDownTimer countDownTimer;
     WifiManager.WifiLock wifiLock;
+
+    private RadioPlayerService player;
+    boolean serviceBound = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,10 +69,10 @@ public class RadioPlayerActivity extends AppCompatActivity {
 
         urlMusic = Environment.getExternalStorageDirectory().toString() + "/Music/music.mp3";
 
-        player = new ExoPlayer.Builder(this)
-        .setMediaSourceFactory(
-            new DefaultMediaSourceFactory(this).setLiveTargetOffsetMs(5000))
-                .build();
+//        player = new ExoPlayer.Builder(this)
+//        .setMediaSourceFactory(
+//            new DefaultMediaSourceFactory(this).setLiveTargetOffsetMs(5000))
+//                .build();
 
         View mNowPlayingLogo = findViewById(R.id.now_playing);
         TextView mNowPlayingText = findViewById(R.id.now_playing_text);
@@ -130,7 +135,10 @@ public class RadioPlayerActivity extends AppCompatActivity {
         btnPlayStop.setBackgroundResource(R.drawable.outline_play_circle_24);
 
         btnMel.setOnClickListener(new View.OnClickListener() {
-            @Override
+            @Override  player = new ExoPlayer.Builder(this)
+        .setMediaSourceFactory(
+            new DefaultMediaSourceFactory(this).setLiveTargetOffsetMs(5000))
+                .build();
             public void onClick(View v) {
                 mNowPlayingLogo.setBackgroundResource(R.drawable.radio_melbourne);
                 mNowPlayingText.setText("ABC Radio Melbourne");
@@ -227,6 +235,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
         sleepTimer = Integer.parseInt(sharedPreferences.getString("prefs_listen_time", "45"));
     }
 
+    @SuppressLint("NewApi")
     public void playRadio(String url) {
         wifiLock.acquire();
         flagWifiLock = true;
@@ -236,16 +245,25 @@ public class RadioPlayerActivity extends AppCompatActivity {
                 countDownTimer.start();
             }
             btnPlayStop.setBackgroundResource(R.drawable.outline_pause_circle_24);
-            MediaItem mediaItem = new MediaItem.Builder()
-                    .setUri(url)
-                    .setLiveConfiguration(
-                            new MediaItem.LiveConfiguration.Builder()
-                                    .setMaxPlaybackSpeed(1.02f)
-                                    .build())
-                    .build();
-            player.setMediaItem(mediaItem);
-            player.prepare();
-            player.play();
+
+            Context context = getApplicationContext();
+            Intent intent = new Intent(this, RadioPlayerService.class);
+            intent.putExtra("url",url);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent);
+            }
+            
+
+//            MediaItem mediaItem = new MediaItem.Builder()
+//                    .setUri(url)
+//                    .setLiveConfiguration(
+//                            new MediaItem.LiveConfiguration.Builder()
+//                                    .setMaxPlaybackSpeed(1.02f)
+//                                    .build())
+//                    .build();
+//            player.setMediaItem(mediaItem);
+//            player.prepare();
+//            player.play();
             flagPlaying = true;
             flagTimer = true;
         }
