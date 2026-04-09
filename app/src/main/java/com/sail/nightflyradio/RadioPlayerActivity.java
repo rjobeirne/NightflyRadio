@@ -10,6 +10,7 @@ import android.os.CountDownTimer;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.ImageButton;
@@ -22,8 +23,10 @@ import androidx.preference.PreferenceManager;
 
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.MediaItem;
+import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.source.DefaultMediaSourceFactory;
-
+import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
+import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
 
 import java.util.concurrent.TimeUnit;
 
@@ -31,6 +34,7 @@ import wseemann.media.FFmpegMediaMetadataRetriever;
 
 public class RadioPlayerActivity extends AppCompatActivity {
 
+    private static final String TAG = "RadioPlayerActivity";
     public ExoPlayer player;
     private String url, urlMel, urlRN, urlNews, urlRRR, urlPBS, urlMusic;
     Boolean flagPlaying = false;
@@ -47,6 +51,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
     long timeRemain;
     CountDownTimer countDownTimer;
     WifiManager.WifiLock wifiLock;
+    private Handler metadataHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +60,8 @@ public class RadioPlayerActivity extends AppCompatActivity {
 
         WifiManager wMgr = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         wifiLock = wMgr.createWifiLock(WifiManager.WIFI_MODE_FULL, "MyWifiLock");
+        
+        metadataHandler = new Handler(Looper.getMainLooper());
 
         urlMel = "https://mediaserviceslive.akamaized.net/hls/live/2038300/localmelbourne/index.m3u8";
         urlRN =  "https://mediaserviceslive.akamaized.net/hls/live/2038327/rnvic/index.m3u8";
@@ -64,10 +71,34 @@ public class RadioPlayerActivity extends AppCompatActivity {
 
         urlMusic = Environment.getExternalStorageDirectory().toString() + "/Music/music.mp3";
 
+        // Create a bandwidth meter to adapt to network conditions
+        DefaultBandwidthMeter bandwidthMeter = new DefaultBandwidthMeter.Builder(this).build();
+
         player = new ExoPlayer.Builder(this)
-        .setMediaSourceFactory(
-            new DefaultMediaSourceFactory(this).setLiveTargetOffsetMs(5000))
-                .build();
+            .setMediaSourceFactory(
+                new DefaultMediaSourceFactory(this)
+                    .setLiveTargetOffsetMs(15000)  // Increased from 5000 to 15000ms for better HLS stability
+                    .setLiveMaxPlaybackSpeed(1.02f))
+            .setBandwidthMeter(bandwidthMeter)
+            .build();
+
+        // Add player listener for error handling
+        player.addListener(new Player.Listener() {
+            @Override
+            public void onPlayerError(com.google.android.exoplayer2.PlaybackException error) {
+                Log.e(TAG, "Player error: " + error.getErrorCodeName(), error);
+                showErrorToast("Playback error: " + error.getErrorCodeName());
+            }
+
+            @Override
+            public void onPlaybackStateChanged(int playbackState) {
+                if (playbackState == Player.STATE_BUFFERING) {
+                    Log.d(TAG, "Buffering...");
+                } else if (playbackState == Player.STATE_READY) {
+                    Log.d(TAG, "Ready to play");
+                }
+            }
+        });
 
         View mNowPlayingLogo = findViewById(R.id.now_playing);
         TextView mNowPlayingText = findViewById(R.id.now_playing_text);
@@ -241,6 +272,8 @@ public class RadioPlayerActivity extends AppCompatActivity {
                     .setLiveConfiguration(
                             new MediaItem.LiveConfiguration.Builder()
                                     .setMaxPlaybackSpeed(1.02f)
+                                    .setMaxOffsetMs(15000)  // Increased for HLS stability
+                                    .setMinOffsetMs(5000)   // Minimum offset to avoid underruns
                                     .build())
                     .build();
             player.setMediaItem(mediaItem);
@@ -250,18 +283,35 @@ public class RadioPlayerActivity extends AppCompatActivity {
             flagTimer = true;
         }
 
-            // load data file
-            FFmpegMediaMetadataRetriever metaRetriever = new FFmpegMediaMetadataRetriever();
-            metaRetriever.setDataSource(url);
-            String icyMeta = metaRetriever.extractMetadata
-                    (FFmpegMediaMetadataRetriever.METADATA_KEY_ICY_METADATA);
-            if (icyMeta != null) {
-                nameShow = icyMeta.substring(icyMeta.indexOf("='") + 2, icyMeta.indexOf("';"));
-            } else {
-                nameShow = null;
+        // Load metadata on background thread to avoid blocking UI
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    FFmpegMediaMetadataRetriever metaRetriever = new FFmpegMediaMetadataRetriever();
+                    metaRetriever.setDataSource(url);
+                    String icyMeta = metaRetriever.extractMetadata
+                            (FFmpegMediaMetadataRetriever.METADATA_KEY_ICY_METADATA);
+                    if (icyMeta != null) {
+                        nameShow = icyMeta.substring(icyMeta.indexOf("='") + 2, icyMeta.indexOf("';"));
+                    } else {
+                        nameShow = null;
+                    }
+                    metaRetriever.release();
+                    
+                    // Update UI on main thread
+                    metadataHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            mNowPlayingShowText.setText(nameShow);
+                        }
+                    });
+                } catch (Exception e) {
+                    Log.e(TAG, "Error retrieving metadata: " + e.getMessage(), e);
+                }
             }
-        mNowPlayingShowText.setText(nameShow);
-   }
+        }).start();
+    }
 
     public void stopRadio() {
         if(player!=null && flagWifiLock){
@@ -275,11 +325,8 @@ public class RadioPlayerActivity extends AppCompatActivity {
     public void showClock(long timeRemain) {
         if (sleepFunction) {
             String clockDisplay = String.format("%02d '"
-//                            + " %02d\""
                     , TimeUnit.SECONDS.toMinutes(timeRemain) -
                             TimeUnit.HOURS.toMinutes(TimeUnit.SECONDS.toHours(timeRemain))
-//                    , TimeUnit.SECONDS.toSeconds(timeRemain) -
-//                            TimeUnit.MINUTES.toSeconds(TimeUnit.SECONDS.toMinutes(timeRemain))
             );
 
             if (flagPlaying) {
@@ -341,14 +388,25 @@ public class RadioPlayerActivity extends AppCompatActivity {
         Toast toast = Toast.makeText(this, message, Toast.LENGTH_LONG);
         View view = toast.getView();
         TextView text = view.findViewById(android.R.id.message);
-        /*Here you can do anything with above textview like text.setTextColor(Color.parseColor("#000000"));*/
         text.setTextColor(Color.parseColor("#FFFFFF"));
         toast.show();
+    }
+
+    private void showErrorToast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
     @Override
     public void onBackPressed() {
         stopRadio();
         finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (player != null) {
+            player.release();
+        }
     }
 }
