@@ -77,8 +77,7 @@ public class RadioPlayerActivity extends AppCompatActivity {
         player = new ExoPlayer.Builder(this)
             .setMediaSourceFactory(
                 new DefaultMediaSourceFactory(this)
-                    .setLiveTargetOffsetMs(15000)  // Increased from 5000 to 15000ms for better HLS stability
-                    .setLiveMaxPlaybackSpeed(1.02f))
+                    .setLiveTargetOffsetMs(30000))  // Increased from 5000 to 15000ms for better HLS stability
             .setBandwidthMeter(bandwidthMeter)
             .build();
 
